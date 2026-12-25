@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B4F39">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قسط المرابحة">
+<title>محمد الديب — حاسبة قسط المرابحة الشرعية</title>
+<style>
+  :root {
+    --emerald: #0B4F39;
+    --emerald-dark: #063526;
+    --emerald-soft: #E8F2EE;
+    --gold: #D4AF37;
+    --gold-soft: #FBF5E1;
+    --bg: #F4F7F5;
+    --card: #FFFFFF;
+    --text: #13221C;
+    --muted: #5A6B64;
+    --border: #D6E1DC;
+    --danger: #B42318;
+    --danger-soft: #FEF3F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 100%);
+    color: #fff;
+    padding: 18px 16px 14px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.2px;
+  }
+  .brand p {
+    font-size: 0.82rem;
+    color: #DCECE6;
+    margin-top: 2px;
+  }
+  .badge {
+    background: rgba(212, 175, 55, 0.2);
+    border: 1px solid var(--gold);
+    color: #F6DF8C;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .tabs {
+    max-width: 720px;
+    margin: 14px auto 0;
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--emerald);
+    color: #fff;
+    border-color: var(--emerald);
+    box-shadow: 0 3px 10px rgba(11, 79, 57, 0.22);
+  }
+  .container {
+    max-width: 720px;
+    margin: 12px auto 0;
+    padding: 0 12px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(19, 34, 28, 0.04);
+  }
+  .card-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--emerald);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #EDF3F0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--emerald);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .field label span.hint {
+    color: var(--emerald);
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--emerald);
+  }
+  .hero-result {
+    background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+    border: 1px solid var(--gold);
+  }
+  .hero-result .lbl {
+    font-size: 0.82rem;
+    color: #DDEEE7;
+  }
+  .hero-result .val {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #F7DF8A;
+    margin: 2px 0;
+  }
+  .hero-result .sub {
+    font-size: 0.82rem;
+    color: #FFFFFF;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .kpi {
+    background: var(--emerald-soft);
+    border: 1px solid #CFE0D8;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .kpi.gold {
+    background: var(--gold-soft);
+    border-color: #EBD894;
+  }
+  .kpi .k-lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .kpi .k-val {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--emerald-dark);
+    margin-top: 2px;
+  }
+  .bar-wrap {
+    margin-top: 12px;
+  }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #E4EBE8;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-down { background: #1D7A5C; }
+  .bar-cost { background: #0B4F39; }
+  .bar-profit { background: var(--gold); }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-primary {
+    background: var(--emerald);
+    color: #fff;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #13221C;
+  }
+  .btn-outline {
+    background: #fff;
+    color: var(--emerald);
+    border: 1.5px solid var(--emerald);
+  }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #F3C4C0;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    border-radius: 8px;
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    border-radius: 8px;
+  }
+  .receipt-box {
+    background: #F8FAF9;
+    border: 1px dashed var(--emerald);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+    margin-top: 10px;
+    color: var(--text);
+  }
+  .deal-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #FCFEFD;
+  }
+  .deal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .deal-name { font-weight: 800; font-size: 0.94rem; color: var(--emerald-dark); }
+  .deal-meta { font-size: 0.76rem; color: var(--muted); }
+  .deal-nums {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 8px 0;
+    font-size: 0.78rem;
+  }
+  .deal-nums div {
+    background: var(--emerald-soft);
+    padding: 6px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .deal-nums strong { display: block; color: var(--emerald-dark); font-size: 0.9rem; }
+  .deal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .rule-card {
+    border-right: 4px solid var(--gold);
+    background: #FAFBF9;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .rule-card h3 {
+    font-size: 0.92rem;
+    color: var(--emerald);
+    margin-bottom: 4px;
+  }
+  .rule-card p {
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--emerald-dark);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 99;
+    border: 1px solid var(--gold);
+  }
+  .toast.show { opacity: 1; }
+  .empty {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>محمد الديب — قسط المرابحة</h1>
+      <p>حاسبة الأقساط الشرعية ومتابعة عملاء الديب ستور</p>
+    </div>
+    <span class="badge">يعمل بدون إنترنت</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="التنقل">
+  <button class="tab-btn active" data-tab="calc">الحاسبة</button>
+  <button class="tab-btn" data-tab="ledger">السجل (<span id="dealCount">0</span>)</button>
+  <button class="tab-btn" data-tab="rules">الضوابط الشرعية</button>
+</nav>
+
+<main class="container">
+  <!-- TAB 1: CALCULATOR -->
+  <section id="tab-calc" class="panel active">
+    <div class="card">
+      <div class="card-title">بيانات البيعة والحسبة</div>
+
+      <div class="field">
+        <label for="customerName">اسم العميل والجهاز <span class="hint">اختياري</span></label>
+        <input id="customerName" type="text" placeholder="مثال: أحمد علي - شاومي نوت 15">
+      </div>
+
+      <div class="seg-group" style="grid-template-columns:repeat(3,1fr)" aria-label="نظام التحصيل">
+        <button type="button" class="seg-btn active" data-freq="monthly">أقساط شهرية</button>
+        <button type="button" class="seg-btn" data-freq="weekly">أقساط أسبوعية</button>
+        <button type="button" class="seg-btn" data-freq="daily">أقساط يومية</button>
+      </div>
+
+      <div class="seg-group" aria-label="طريقة حساب الربح">
+        <button type="button" class="seg-btn active" data-basis="remaining">الربح على المتبقي بعد المقدم</button>
+        <button type="button" class="seg-btn" data-basis="full">الربح على كامل التكلفة</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="cost">سعر الشراء كاش (جنيه)</label>
+          <input id="cost" type="number" min="0" step="1" value="10000">
+        </div>
+        <div class="field">
+          <label for="down">المقدم المدفوع (جنيه) <span class="hint" id="downPctHint">20%</span></label>
+          <input id="down" type="number" min="0" step="1" value="2000">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="rate">نسبة ربح المرابحة (%)</label>
+          <input id="rate" type="number" min="0" step="0.5" value="30">
+        </div>
+        <div class="field">
+          <label for="rateMode">نوع النسبة</label>
+          <select id="rateMode">
+            <option value="total">نسبة ثابتة على المدة كلها</option>
+            <option value="monthly">نسبة شهرية × عدد الأشهر</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="periods" id="periodsLabel">عدد الأشهر</label>
+          <input id="periods" type="number" min="1" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="rounding">تقريب القسط (وترحيل الفرق للأخير)</label>
+          <select id="rounding">
+            <option value="1">بدون تقريب</option>
+            <option value="10">لأقرب 10 جنيه</option>
+            <option value="50">لأقرب 50 جنيه</option>
+            <option value="100">لأقرب 100 جنيه</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hero-result">
+        <div class="lbl" id="heroLbl">القسط الشهري الثابت</div>
+        <div class="val" id="heroVal">867 جنيه</div>
+        <div class="sub" id="heroSub">لمدة 12 شهر</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-lbl">إجمالي السعر الثابت</div>
+          <div class="k-val" id="resTotalSell">12400</div>
+        </div>
+        <div class="kpi gold">
+          <div class="k-lbl">صافي ربح المرابحة</div>
+          <div class="k-val" id="resProfit">2400</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">المتبقي للتقسيط</div>
+          <div class="k-val" id="resTotalInst">10400</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">أصل المتبقي بعد المقدم</div>
+          <div class="k-val" id="resRemCost">8000</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl" id="resPeriodProfitLbl">الربح الشهري</div>
+          <div class="k-val" id="resPeriodProfit">200</div>
+        </div>
+        <div class="kpi gold">
+          <div class="k-lbl">استرداد رأس المال</div>
+          <div class="k-val" id="resBreakEven">الشهر 10</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-labels">
+          <span>مقدم</span>
+          <span>أصل التكلفة المتبقي</span>
+          <span>ربح المرابحة</span>
+        </div>
+        <div class="bar">
+          <div class="bar-down" id="barDown" style="width:16%"></div>
+          <div class="bar-cost" id="barCost" style="width:65%"></div>
+          <div class="bar-profit" id="barProfit" style="width:19%"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="saveDealBtn">حفظ في السجل</button>
+        <button type="button" class="btn btn-gold" id="copyReceiptBtn">نسخ صيغة الدفتر / واتساب</button>
+      </div>
+
+      <div class="receipt-box" id="receiptPreview"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LEDGER -->
+  <section id="tab-ledger" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>ملخص السوق الحالي</span>
+        <button type="button" class="btn btn-outline btn-sm" id="loadCurrentDealsBtn">استيراد عملائي الـ 5</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-lbl">المستحق في السوق</div>
+          <div class="k-val" id="sumMarket">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">رأس المال المدفوع</div>
+          <div class="k-val" id="sumCapital">0</div>
+        </div>
+        <div class="kpi gold">
+          <div class="k-lbl">صافي المكسب الكلي</div>
+          <div class="k-val" id="sumProfit">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">الأقساط الشهرية</div>
+          <div class="k-val" id="sumMonthly">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">المقدمات المستلمة</div>
+          <div class="k-val" id="sumDown">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">الأقساط المحصّلة</div>
+          <div class="k-val" id="sumPaidInst">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>سجل العملاء والعمليات</span>
+        <button type="button" class="btn btn-danger btn-sm" id="clearAllBtn" style="display:none">مسح الكل</button>
+      </div>
+      <div id="dealsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHARIA RULES -->
+  <section id="tab-rules" class="panel">
+    <div class="card">
+      <div class="card-title">ضوابط بيع المرابحة والتقسيط الشرعي</div>
+      <div class="rule-card">
+        <h3>1. تملّك السلعة أولاً</h3>
+        <p>لازم تشتري الجهاز أو السلعة وتدخل في ملكك وحيازتك قبل بيعها للعميل بالتقسيط. إعطاء فلوس كاش للعميل ليردها بزيادة يُعد ربا صريحاً.</p>
+      </div>
+      <div class="rule-card">
+        <h3>2. ثبات السعر عند التعاقد</h3>
+        <p>الحسبة (على المتبقي بعد المقدم أو على الكامل) هي أداة تسعير قبل التوقيع فقط. بمجرد الاتفاق يُكتب ثمن إجمالي معلوم وثابت لا يتغير أبداً.</p>
+      </div>
+      <div class="rule-card">
+        <h3>3. منع غرامات التأخير المالية</h3>
+        <p>لا يجوز فرض أي زيادة على القسط لو تأخر العميل في السداد؛ فالزيادة مقابل التأجيل هي جوهر الربا. البديل الشرعي هو الضمانات (مقدم، ضامن، عقد وإيصال أمانة) مع التيسير على المعسر.</p>
+      </div>
+      <div class="rule-card">
+        <h3>4. الوضوح والشفافية</h3>
+        <p>وضّح للعميل السعر الإجمالي الثابت، المقدم، قيمة كل قسط وتاريخه، وقيمة القسط الأخير إن اختلف، وتأكد من توقيعه على عقد واضح بدون أي خانات على بياض.</p>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:8px;">ملاحظة: للحالات الخاصة أو العقود الكبيرة يُنصح بمراجعة دار الإفتاء أو عالم ثقة للاطمئنان التام.</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'mohamed_eldeeb_murabaha_deals_v1';
+  let state = {
+    freq: 'monthly',
+    basis: 'remaining',
+    deals: []
+  };
+  let confirmClearArmed = false;
+  let confirmDeleteId = null;
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) state.deals = parsed;
+    }
+  } catch (e) {}
+
+  function saveStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.deals));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function fmt(n) {
+    const v = Math.round(Number(n) || 0);
+    return String(v);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('تم النسخ بنجاح')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('تم النسخ بنجاح');
+    } catch (e) {
+      showToast('تعذّر النسخ تلقائياً');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function compute() {
+    const cost = Math.max(0, parseFloat(document.getElementById('cost').value) || 0);
+    const downRaw = Math.max(0, parseFloat(document.getElementById('down').value) || 0);
+    const down = Math.min(downRaw, cost);
+    const rateInput = Math.max(0, parseFloat(document.getElementById('rate').value) || 0);
+    const rateMode = document.getElementById('rateMode').value;
+    const periods = Math.max(1, Math.round(parseFloat(document.getElementById('periods').value) || 1));
+    const roundStep = Math.max(1, parseInt(document.getElementById('rounding').value, 10) || 1);
+
+    const remCost = Math.max(0, cost - down);
+    const baseAmount = state.basis === 'remaining' ? remCost : cost;
+    const effRatePct = rateMode === 'monthly' ? rateInput * periods : rateInput;
+    const profit = Math.round(baseAmount * (effRatePct / 100));
+    const totalSell = Math.round(cost + profit);
+    const totalInst = Math.max(0, totalSell - down);
+
+    let perPeriod = totalInst / periods;
+    let lastPeriod = perPeriod;
+    if (roundStep > 1 && periods > 1) {
+      perPeriod = Math.floor(perPeriod / roundStep) * roundStep;
+      lastPeriod = totalInst - perPeriod * (periods - 1);
+      if (lastPeriod > perPeriod + roundStep) {
+        const altPer = Math.ceil((totalInst / periods) / roundStep) * roundStep;
+        const altLast = totalInst - altPer * (periods - 1);
+        if (altLast > 0) {
+          perPeriod = altPer;
+          lastPeriod = altLast;
+        }
+      }
+    } else {
+      perPeriod = Math.round(perPeriod);
+      lastPeriod = totalInst - perPeriod * (periods - 1);
+    }
+
+    const periodProfit = periods > 0 ? Math.round(profit / periods) : 0;
+    let breakEven = 0;
+    if (remCost === 0) {
+      breakEven = 0;
+    } else if (perPeriod > 0) {
+      breakEven = Math.min(periods, Math.ceil(remCost / perPeriod));
+    }
+
+    return {
+      cost, down, remCost, profit, totalSell, totalInst,
+      periods, perPeriod, lastPeriod, periodProfit, breakEven,
+      downPct: cost > 0 ? Math.round((down / cost) * 100) : 0
+    };
+  }
+
+  function buildReceiptText(d) {
+    const unit = d.freq === 'daily' ? 'يوم' : (d.freq === 'weekly' ? 'أسبوع' : 'شهر');
+    const unitPlural = d.freq === 'daily' ? 'أيام' : (d.freq === 'weekly' ? 'أسابيع' : 'شهور');
+    const lines = [
+      'بسم الله — إقرار وملخص بيعة (محمد الديب - الديب ستور)',
+      `العميل / الجهاز: ${d.name || 'عميل جديد'}`,
+      `إجمالي السعر الثابت: ${fmt(d.totalSell)} جنيه`,
+      `المقدم المدفوع: ${fmt(d.down)} جنيه`,
+      `المتبقي للتقسيط: ${fmt(d.totalInst)} جنيه`,
+      `عدد الأقساط: ${d.periods} ${unitPlural}`,
+      d.lastPeriod !== d.perPeriod
+        ? `القسط الثابت: ${fmt(d.perPeriod)} جنيه | القسط الأخير: ${fmt(d.lastPeriod)} جنيه`
+        : `القسط الثابت: ${fmt(d.perPeriod)} جنيه كل ${unit}`,
+      'الالتزام: السعر نهائي وثابت بدون أي غرامات تأخير.',
+    ];
+    if (d.periods <= 24) {
+      const boxes = [];
+      for (let i = 1; i <= d.periods; i++) boxes.push(`[${i}]`);
+      lines.push(`متابعة الدفتر: ${boxes.join(' ')}`);
+    }
+    lines.push('توقيع المشتري: ..................');
+    return lines.join('\n');
+  }
+
+  function renderCalc() {
+    const r = compute();
+    const isDaily = state.freq === 'daily';
+    const isWeekly = state.freq === 'weekly';
+    const unit = isDaily ? 'يوم' : (isWeekly ? 'أسبوع' : 'شهر');
+    const unitTitle = isDaily ? 'اليومي' : (isWeekly ? 'الأسبوعي' : 'الشهري');
+
+    document.getElementById('periodsLabel').textContent = isDaily ? 'عدد الأيام' : (isWeekly ? 'عدد الأسابيع' : 'عدد الأشهر');
+    document.getElementById('heroLbl').textContent = `القسط ${unitTitle} الثابت`;
+    document.getElementById('heroVal').textContent = `${fmt(r.perPeriod)} جنيه`;
+    document.getElementById('heroSub').textContent =
+      r.lastPeriod !== r.perPeriod && r.periods > 1
+        ? `${r.periods - 1} × ${fmt(r.perPeriod)} + الأخير ${fmt(r.lastPeriod)} جنيه`
+        : `لمدة ${r.periods} ${unit}`;
+
+    document.getElementById('downPctHint').textContent = `${r.downPct}% من التكلفة`;
+    document.getElementById('resTotalSell').textContent = `${fmt(r.totalSell)}`;
+    document.getElementById('resProfit').textContent = `${fmt(r.profit)}`;
+    document.getElementById('resTotalInst').textContent = `${fmt(r.totalInst)}`;
+    document.getElementById('resRemCost').textContent = `${fmt(r.remCost)}`;
+    document.getElementById('resPeriodProfitLbl').textContent = `الربح ${unitTitle}`;
+    document.getElementById('resPeriodProfit').textContent = `${fmt(r.periodProfit)}`;
+    document.getElementById('resBreakEven').textContent = r.breakEven === 0 ? 'فوراً' : `${isDaily ? 'اليوم' : (isWeekly ? 'الأسبوع' : 'الشهر')} ${r.breakEven}`;
+
+    const denom = Math.max(1, r.totalSell);
+    document.getElementById('barDown').style.width = `${(r.down / denom) * 100}%`;
+    document.getElementById('barCost').style.width = `${(r.remCost / denom) * 100}%`;
+    document.getElementById('barProfit').style.width = `${(r.profit / denom) * 100}%`;
+
+    const name = document.getElementById('customerName').value.trim();
+    document.getElementById('receiptPreview').textContent = buildReceiptText({
+      ...r, name, freq: state.freq
+    });
+  }
+
+  function renderLedger() {
+    document.getElementById('dealCount').textContent = String(state.deals.length);
+    const list = document.getElementById('dealsList');
+    const clearBtn = document.getElementById('clearAllBtn');
+
+    let sumMarket = 0, sumCapital = 0, sumProfit = 0, sumMonthly = 0, sumDown = 0, sumPaidInst = 0;
+    state.deals.forEach((d) => {
+      const remInst = Math.max(0, d.totalInst - (d.paidInst || 0));
+      const remCap = Math.max(0, d.cost - d.down - (d.paidInst || 0));
+      sumMarket += remInst;
+      sumCapital += remCap;
+      sumProfit += (d.totalSell - d.cost);
+      if (d.freq === 'monthly' && remInst > 0) sumMonthly += d.perPeriod;
+      sumDown += d.down;
+      sumPaidInst += (d.paidInst || 0);
+    });
+
+    document.getElementById('sumMarket').textContent = fmt(sumMarket);
+    document.getElementById('sumCapital').textContent = fmt(sumCapital);
+    document.getElementById('sumProfit').textContent = fmt(sumProfit);
+    document.getElementById('sumMonthly').textContent = fmt(sumMonthly);
+    document.getElementById('sumDown').textContent = fmt(sumDown);
+    document.getElementById('sumPaidInst').textContent = fmt(sumPaidInst);
+
+    clearBtn.style.display = state.deals.length > 0 ? 'inline-block' : 'none';
+
+    if (state.deals.length === 0) {
+      list.innerHTML = '<div class="empty">لا توجد عمليات محفوظة بعد. احسب بيعة من تبويب «الحاسبة» واضغط «حفظ في السجل»، أو اضغط «استيراد عملائي الـ 5».</div>';
+      return;
+    }
+
+    list.innerHTML = state.deals.map((d) => {
+      const paid = d.paidInst || 0;
+      const rem = Math.max(0, d.totalInst - paid);
+      const profit = d.totalSell - d.cost;
+      const unit = d.freq === 'daily' ? 'يوم' : (d.freq === 'weekly' ? 'أسبوع' : 'شهر');
+      const delLabel = confirmDeleteId === d.id ? 'تأكيد الحذف' : 'حذف';
+      return `
+        <div class="deal-item" data-id="${d.id}">
+          <div class="deal-head">
+            <div>
+              <div class="deal-name">${escapeHtml(d.name)}</div>
+              <div class="deal-meta">${d.date || ''} • ${d.periods} ${unit} × ${fmt(d.perPeriod)}${d.lastPeriod !== d.perPeriod ? ` (الأخير ${fmt(d.lastPeriod)})` : ''} • مقدم ${fmt(d.down)}</div>
+            </div>
+            <div class="deal-meta" style="color:var(--emerald);font-weight:800;">مكسب ${fmt(profit)}</div>
+          </div>
+          <div class="deal-nums">
+            <div>الإجمالي<strong>${fmt(d.totalSell)}</strong></div>
+            <div>المدفوع أقساط<strong>${fmt(paid)}</strong></div>
+            <div>المتبقي<strong>${fmt(rem)}</strong></div>
+          </div>
+          <div class="deal-actions">
+            ${rem > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-act="pay">+ تسجيل قسط (${fmt(Math.min(d.perPeriod, rem))})</button>` : `<span style="color:var(--emerald);font-size:0.78rem;font-weight:800;">خالص بالكامل</span>`}
+            ${paid > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-act="undo">تراجع قسط</button>` : ''}
+            <button type="button" class="btn btn-gold btn-sm" data-act="copy">نسخ الملخص</button>
+            <button type="button" class="btn btn-danger" data-act="del">${delLabel}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  // Events: Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // Events: Segmented toggles
+  document.querySelectorAll('[data-freq]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-freq]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.freq = btn.dataset.freq;
+      renderCalc();
+    });
+  });
+
+  document.querySelectorAll('[data-basis]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-basis]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.basis = btn.dataset.basis;
+      renderCalc();
+    });
+  });
+
+  // Events: Live inputs
+  ['customerName', 'cost', 'down', 'rate', 'rateMode', 'periods', 'rounding'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', renderCalc);
+    el.addEventListener('change', renderCalc);
+  });
+
+  // Save deal
+  document.getElementById('saveDealBtn').addEventListener('click', () => {
+    const r = compute();
+    const name = document.getElementById('customerName').value.trim() || `عميل جديد (${fmt(r.totalSell)})`;
+    const today = new Date();
+    const dateStr = `${today.getDate()}/${today.getMonth() + 1}`;
+    state.deals.push({
+      id: `d_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      name,
+      date: dateStr,
+      freq: state.freq,
+      cost: r.cost,
+      down: r.down,
+      periods: r.periods,
+      perPeriod: r.perPeriod,
+      lastPeriod: r.lastPeriod,
+      totalInst: r.totalInst,
+      totalSell: r.totalSell,
+      paidInst: 0
+    });
+    saveStorage();
+    renderLedger();
+    showToast('تم حفظ العملية في السجل');
+  });
+
+  // Copy receipt
+  document.getElementById('copyReceiptBtn').addEventListener('click', () => {
+    const txt = document.getElementById('receiptPreview').textContent;
+    copyText(txt);
+  });
+
+  // Import user's 5 current verified deals
+  document.getElementById('loadCurrentDealsBtn').addEventListener('click', () => {
+    const preset = [
+      { id: 'c_ali', name: 'علي خالد - ريلمي C75 (8/256)', date: '7/10', freq: 'monthly', cost: 10500, down: 4000, periods: 11, perPeriod: 800, lastPeriod: 910, totalInst: 8910, totalSell: 12910, paidInst: 4000 },
+      { id: 'c_ommohamed', name: 'ام محمد - ريلمي C85 + شاشة جاك 32 بوصة', date: '12/10', freq: 'monthly', cost: 19700, down: 0, periods: 18, perPeriod: 1500, lastPeriod: 1500, totalInst: 27000, totalSell: 27000, paidInst: 1500 },
+      { id: 'c_omabdullah', name: 'ام عبدالله - أوبو (6/128)', date: '12/10', freq: 'monthly', cost: 14750, down: 3000, periods: 13, perPeriod: 1400, lastPeriod: 1400, totalInst: 18200, totalSell: 21200, paidInst: 0 },
+      { id: 'c_shaban', name: 'شعبان حسني - شاومي نوت 17', date: '12/25', freq: 'monthly', cost: 15000, down: 5000, periods: 12, perPeriod: 1200, lastPeriod: 1300, totalInst: 14500, totalSell: 19500, paidInst: 0 },
+      { id: 'c_mohamed', name: 'محمد حسني - شاومي ريدمي نوت 15', date: '12/25', freq: 'monthly', cost: 18500, down: 7000, periods: 12, perPeriod: 1500, lastPeriod: 1500, totalInst: 18000, totalSell: 25000, paidInst: 0 }
+    ];
+    let added = 0;
+    preset.forEach((p) => {
+      if (!state.deals.some((x) => x.id === p.id)) {
+        state.deals.push(p);
+        added++;
+      }
+    });
+    saveStorage();
+    renderLedger();
+    showToast(added > 0 ? `تم استيراد ${added} عملاء` : 'العملاء الـ 5 موجودين بالفعل');
+  });
+
+  // Ledger item actions (delegated)
+  document.getElementById('dealsList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const item = btn.closest('.deal-item');
+    const id = item && item.dataset.id;
+    const d = state.deals.find((x) => x.id === id);
+    if (!d) return;
+    const act = btn.dataset.act;
+
+    if (act === 'pay') {
+      const rem = Math.max(0, d.totalInst - (d.paidInst || 0));
+      const amt = Math.min(d.perPeriod, rem);
+      d.paidInst = (d.paidInst || 0) + amt;
+      saveStorage();
+      renderLedger();
+      showToast(`تم تسجيل قسط ${fmt(amt)} لـ ${d.name}`);
+    } else if (act === 'undo') {
+      d.paidInst = Math.max(0, (d.paidInst || 0) - d.perPeriod);
+      saveStorage();
+      renderLedger();
+      showToast('تم التراجع عن آخر قسط');
+    } else if (act === 'copy') {
+      copyText(buildReceiptText(d));
+    } else if (act === 'del') {
+      if (confirmDeleteId === id) {
+        state.deals = state.deals.filter((x) => x.id !== id);
+        confirmDeleteId = null;
+        saveStorage();
+        renderLedger();
+        showToast('تم حذف العملية');
+      } else {
+        confirmDeleteId = id;
+        renderLedger();
+        setTimeout(() => {
+          if (confirmDeleteId === id) {
+            confirmDeleteId = null;
+            renderLedger();
+          }
+        }, 3500);
+      }
+    }
+  });
+
+  // Clear all
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    const btn = document.getElementById('clearAllBtn');
+    if (confirmClearArmed) {
+      state.deals = [];
+      confirmClearArmed = false;
+      btn.textContent = 'مسح الكل';
+      saveStorage();
+      renderLedger();
+      showToast('تم مسح السجل بالكامل');
+    } else {
+      confirmClearArmed = true;
+      btn.textContent = 'تأكيد مسح الكل؟';
+      setTimeout(() => {
+        confirmClearArmed = false;
+        btn.textContent = 'مسح الكل';
+      }, 3500);
+    }
+  });
+
+  renderCalc();
+  renderLedger();
+})();
+</script>
+</body>
+</html>
